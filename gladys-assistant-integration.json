@@ -1,147 +1,419 @@
 {
   "manifest_version": 1,
   "type": "device",
-  "name": "Demo Devices Template",
+  "name": "Philips Dynalite",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "Philips Dynalite lighting through its Ethernet gateway: presets, dimming, blinds.",
+    "fr": "L'éclairage Philips Dynalite via sa passerelle Ethernet : préréglages, variation, volets.",
+    "de": "Philips-Dynalite-Beleuchtung über das Ethernet-Gateway: Presets, Dimmen, Rollläden.",
+    "es": "Iluminación Philips Dynalite mediante su pasarela Ethernet: preajustes, regulación, persianas."
   },
   "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
-  "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
-  "transports": ["local", "cloud"],
+  "docker_image": "ghcr.io/guim31/gladys-dynalite:1.0.0",
+  "gladys_version": ">=5.2.0",
+  "cover_image": "https://raw.githubusercontent.com/guim31/gladys-dynalite/main/cover.png",
+  "categories": ["lighting"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Your Dynalite installation",
+        "fr": "Votre installation Dynalite",
+        "de": "Deine Dynalite-Installation",
+        "es": "Su instalación Dynalite"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Gladys talks to the DyNet bus through a Dynalite Ethernet gateway (PDEG, DDNG). Enter its address, then describe the areas to control: the guide explains the syntax.",
+        "fr": "Gladys dialogue avec le bus DyNet via une passerelle Ethernet Dynalite (PDEG, DDNG). Saisissez son adresse, puis décrivez les zones à piloter : le guide explique la syntaxe.",
+        "de": "Gladys spricht über ein Dynalite-Ethernet-Gateway (PDEG, DDNG) mit dem DyNet-Bus. Gib seine Adresse ein und beschreibe dann die Bereiche: Die Anleitung erklärt die Syntax.",
+        "es": "Gladys se comunica con el bus DyNet a través de una pasarela Ethernet Dynalite (PDEG, DDNG). Introduzca su dirección y describa las zonas que desea controlar: la guía explica la sintaxis."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/guim31/gladys-dynalite/blob/main/docs/en.md",
+          "label": {
+            "en": "Setup guide",
+            "fr": "Guide d'installation",
+            "de": "Installationsanleitung",
+            "es": "Guía de instalación"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "host",
+      "type": "string",
+      "label": {
+        "en": "Gateway address",
+        "fr": "Adresse de la passerelle",
+        "de": "Gateway-Adresse",
+        "es": "Dirección de la pasarela"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "IP address (or host name) of the Dynalite Ethernet gateway.",
+        "fr": "Adresse IP (ou nom d'hôte) de la passerelle Ethernet Dynalite.",
+        "de": "IP-Adresse (oder Hostname) des Dynalite-Ethernet-Gateways.",
+        "es": "Dirección IP (o nombre de host) de la pasarela Ethernet Dynalite."
+      },
+      "placeholder": {
+        "en": "e.g. 192.168.1.50",
+        "fr": "ex. 192.168.1.50",
+        "de": "z. B. 192.168.1.50",
+        "es": "p. ej. 192.168.1.50"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
+      "key": "port",
       "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "label": {
+        "en": "Gateway port",
+        "fr": "Port de la passerelle",
+        "de": "Gateway-Port",
+        "es": "Puerto de la pasarela"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "description": {
+        "en": "TCP port of the gateway, 12345 unless changed in its settings.",
+        "fr": "Port TCP de la passerelle, 12345 sauf réglage contraire.",
+        "de": "TCP-Port des Gateways, 12345, sofern nicht geändert.",
+        "es": "Puerto TCP de la pasarela, 12345 salvo que se haya cambiado."
+      },
       "required": false,
-      "default": "celsius",
+      "default": 12345,
+      "min": 1,
+      "max": 65535
+    },
+    {
+      "key": "areas",
+      "type": "string",
+      "label": {
+        "en": "Areas",
+        "fr": "Zones",
+        "de": "Bereiche",
+        "es": "Zonas"
+      },
+      "description": {
+        "en": "Areas separated by ;, their parts by |. Example: 1 Living room | channels 1-3 | presets 1=Day, 4=Off ; 5 Office | cover",
+        "fr": "Zones séparées par ;, leurs parties par |. Exemple : 1 Salon | channels 1-3 | presets 1=Jour, 4=Éteint ; 5 Bureau | cover",
+        "de": "Bereiche durch ; getrennt, ihre Teile durch |. Beispiel: 1 Wohnzimmer | channels 1-3 | presets 1=Tag, 4=Aus ; 5 Büro | cover",
+        "es": "Zonas separadas por ;, sus partes por |. Ejemplo: 1 Salón | channels 1-3 | presets 1=Día, 4=Apagado ; 5 Despacho | cover"
+      },
+      "placeholder": {
+        "en": "e.g. 1 Living room | channels 1-3",
+        "fr": "ex. 1 Salon | channels 1-3",
+        "de": "z. B. 1 Wohnzimmer | channels 1-3",
+        "es": "p. ej. 1 Salón | channels 1-3"
+      },
+      "required": false,
+      "default": ""
+    },
+    {
+      "key": "fade",
+      "type": "select",
+      "label": {
+        "en": "Default fade",
+        "fr": "Fondu par défaut",
+        "de": "Standard-Überblendung",
+        "es": "Fundido predeterminado"
+      },
+      "description": {
+        "en": "Fade of the presets and levels sent by Gladys, unless an area sets its own (5.1 s at most for a level).",
+        "fr": "Fondu des préréglages et niveaux envoyés par Gladys, sauf fondu propre à une zone (5,1 s au plus pour un niveau).",
+        "de": "Überblendung der von Gladys gesendeten Presets und Helligkeiten, sofern ein Bereich keine eigene hat (höchstens 5,1 s für eine Helligkeit).",
+        "es": "Fundido de los preajustes y niveles enviados por Gladys, salvo que una zona tenga el suyo (5,1 s como máximo para un nivel)."
+      },
+      "required": false,
+      "default": "2",
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "0",
+          "label": {
+            "en": "No fade",
+            "fr": "Sans fondu",
+            "de": "Ohne Überblendung",
+            "es": "Sin fundido"
+          }
+        },
+        {
+          "value": "0.5",
+          "label": {
+            "en": "0.5 s",
+            "fr": "0,5 s",
+            "de": "0,5 s",
+            "es": "0,5 s"
+          }
+        },
+        {
+          "value": "1",
+          "label": {
+            "en": "1 s",
+            "fr": "1 s",
+            "de": "1 s",
+            "es": "1 s"
+          }
+        },
+        {
+          "value": "2",
+          "label": {
+            "en": "2 s",
+            "fr": "2 s",
+            "de": "2 s",
+            "es": "2 s"
+          }
+        },
+        {
+          "value": "3",
+          "label": {
+            "en": "3 s",
+            "fr": "3 s",
+            "de": "3 s",
+            "es": "3 s"
+          }
+        },
+        {
+          "value": "5",
+          "label": {
+            "en": "5 s",
+            "fr": "5 s",
+            "de": "5 s",
+            "es": "5 s"
+          }
+        }
       ]
     },
     {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "key": "refresh_minutes",
+      "type": "select",
+      "label": {
+        "en": "Refresh of the levels",
+        "fr": "Rafraîchissement des niveaux",
+        "de": "Aktualisierung der Helligkeiten",
+        "es": "Actualización de los niveles"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "The bus reports most changes by itself; Gladys also asks for every level at this interval.",
+        "fr": "Le bus signale lui-même la plupart des changements ; Gladys redemande aussi tous les niveaux à cet intervalle.",
+        "de": "Der Bus meldet die meisten Änderungen selbst; Gladys fragt zusätzlich in diesem Abstand alle Helligkeiten ab.",
+        "es": "El bus informa por sí mismo de la mayoría de los cambios; Gladys también vuelve a pedir todos los niveles con este intervalo."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": "15",
+      "options": [
+        {
+          "value": "0",
+          "label": {
+            "en": "Never",
+            "fr": "Jamais",
+            "de": "Nie",
+            "es": "Nunca"
+          }
+        },
+        {
+          "value": "5",
+          "label": {
+            "en": "Every 5 minutes",
+            "fr": "Toutes les 5 minutes",
+            "de": "Alle 5 Minuten",
+            "es": "Cada 5 minutos"
+          }
+        },
+        {
+          "value": "15",
+          "label": {
+            "en": "Every 15 minutes",
+            "fr": "Toutes les 15 minutes",
+            "de": "Alle 15 Minuten",
+            "es": "Cada 15 minutos"
+          }
+        },
+        {
+          "value": "60",
+          "label": {
+            "en": "Every hour",
+            "fr": "Toutes les heures",
+            "de": "Jede Stunde",
+            "es": "Cada hora"
+          }
+        }
+      ]
+    },
+    {
+      "key": "language",
+      "type": "select",
+      "label": {
+        "en": "Language of the device names",
+        "fr": "Langue des noms des appareils",
+        "de": "Sprache der Gerätenamen",
+        "es": "Idioma de los nombres de los dispositivos"
+      },
+      "description": {
+        "en": "Names given to new devices and features (Light, Brightness, Preset...).",
+        "fr": "Noms donnés aux nouveaux appareils et fonctionnalités (Éclairage, Luminosité, Préréglage…).",
+        "de": "Namen für neue Geräte und Funktionen (Licht, Helligkeit, Preset…).",
+        "es": "Nombres dados a los nuevos dispositivos y funciones (Luz, Brillo, Preajuste…)."
+      },
+      "required": false,
+      "default": "fr",
+      "options": [
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "fr": "Anglais",
+            "de": "Englisch",
+            "es": "Inglés"
+          }
+        },
+        {
+          "value": "fr",
+          "label": {
+            "en": "French",
+            "fr": "Français",
+            "de": "Französisch",
+            "es": "Francés"
+          }
+        },
+        {
+          "value": "de",
+          "label": {
+            "en": "German",
+            "fr": "Allemand",
+            "de": "Deutsch",
+            "es": "Alemán"
+          }
+        },
+        {
+          "value": "es",
+          "label": {
+            "en": "Spanish",
+            "fr": "Espagnol",
+            "de": "Spanisch",
+            "es": "Español"
+          }
+        }
+      ]
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "check",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "description": {
+        "en": "Connects to the gateway, asks every area for its preset and lists the areas seen on the bus.",
+        "fr": "Se connecte à la passerelle, demande son préréglage à chaque zone et liste les zones vues sur le bus.",
+        "de": "Verbindet sich mit dem Gateway, fragt jeden Bereich nach seinem Preset und listet die auf dem Bus gesehenen Bereiche auf.",
+        "es": "Se conecta a la pasarela, pide su preajuste a cada zona y enumera las zonas vistas en el bus."
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "preset_selected",
+      "label": {
+        "en": "Dynalite preset selected",
+        "fr": "Préréglage Dynalite choisi",
+        "de": "Dynalite-Preset gewählt",
+        "es": "Preajuste Dynalite elegido"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A preset was chosen on the bus: a wall panel, a timer, another system. Also for areas not described in Gladys.",
+        "fr": "Un préréglage a été choisi sur le bus : bouton mural, horloge, autre système. Aussi pour les zones non décrites dans Gladys.",
+        "de": "Auf dem Bus wurde ein Preset gewählt: Wandtaster, Zeitschaltuhr, anderes System. Auch für Bereiche, die in Gladys nicht beschrieben sind.",
+        "es": "Se eligió un preajuste en el bus: pulsador de pared, temporizador, otro sistema. También para zonas no descritas en Gladys."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Area",
+            "fr": "Zone",
+            "de": "Bereich",
+            "es": "Zona"
+          }
         },
         {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
+          "key": "area",
+          "type": "number",
+          "label": {
+            "en": "Area number",
+            "fr": "Numéro de zone",
+            "de": "Bereichsnummer",
+            "es": "Número de zona"
+          },
+          "min": 1,
+          "max": 255
+        },
+        {
+          "key": "preset",
+          "type": "number",
+          "label": {
+            "en": "Preset number",
+            "fr": "Numéro de préréglage",
+            "de": "Preset-Nummer",
+            "es": "Número de preajuste"
+          },
+          "min": 1,
+          "max": 255
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "area",
+          "type": "number",
+          "label": {
+            "en": "Area number",
+            "fr": "Numéro de zone",
+            "de": "Bereichsnummer",
+            "es": "Número de zona"
+          }
+        },
+        {
+          "key": "preset",
+          "type": "number",
+          "label": {
+            "en": "Preset number",
+            "fr": "Numéro de préréglage",
+            "de": "Preset-Nummer",
+            "es": "Número de preajuste"
+          }
+        },
+        {
+          "key": "preset_name",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Preset name",
+            "fr": "Nom du préréglage",
+            "de": "Preset-Name",
+            "es": "Nombre del preajuste"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "select_preset",
+      "label": {
+        "en": "Select a Dynalite preset",
+        "fr": "Choisir un préréglage Dynalite",
+        "de": "Dynalite-Preset wählen",
+        "es": "Elegir un preajuste Dynalite"
+      },
       "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+        "en": "Selects a preset of an area with the fade of your choice, up to 1310 seconds.",
+        "fr": "Choisit un préréglage d'une zone avec le fondu de votre choix, jusqu'à 1310 secondes.",
+        "de": "Wählt ein Preset eines Bereichs mit einer Überblendung deiner Wahl, bis zu 1310 Sekunden.",
+        "es": "Elige un preajuste de una zona con el fundido que usted desee, hasta 1310 segundos."
       },
       "timeout_seconds": 15,
       "fields": [
@@ -149,29 +421,122 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Area",
+            "fr": "Zone",
+            "de": "Bereich",
+            "es": "Zona"
+          },
           "required": true
+        },
+        {
+          "key": "preset",
+          "type": "number",
+          "label": {
+            "en": "Preset number",
+            "fr": "Numéro de préréglage",
+            "de": "Preset-Nummer",
+            "es": "Número de preajuste"
+          },
+          "required": true,
+          "min": 1,
+          "max": 255,
+          "default": 1
+        },
+        {
+          "key": "fade",
+          "type": "number",
+          "label": {
+            "en": "Fade (seconds)",
+            "fr": "Fondu (secondes)",
+            "de": "Überblendung (Sekunden)",
+            "es": "Fundido (segundos)"
+          },
+          "description": {
+            "en": "Empty: the fade of the area.",
+            "fr": "Vide : le fondu de la zone.",
+            "de": "Leer: die Überblendung des Bereichs.",
+            "es": "Vacío: el fundido de la zona."
+          },
+          "min": 0,
+          "max": 1310
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "preset",
+          "type": "number",
+          "label": {
+            "en": "Preset number",
+            "fr": "Numéro de préréglage",
+            "de": "Preset-Nummer",
+            "es": "Número de preajuste"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "area_presets",
+      "label": {
+        "en": "Dynalite presets",
+        "fr": "Préréglages Dynalite",
+        "de": "Dynalite-Presets",
+        "es": "Preajustes Dynalite"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "The presets of an area in one tap, and its channels live.",
+        "fr": "Les préréglages d'une zone en un geste, et ses canaux en direct.",
+        "de": "Die Presets eines Bereichs mit einem Tipp und seine Kanäle live.",
+        "es": "Los preajustes de una zona con un toque y sus canales en directo."
+      },
+      "icon": "sun",
+      "action_timeout_seconds": 15,
+      "settings": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Area",
+            "fr": "Zone",
+            "de": "Bereich",
+            "es": "Zona"
+          },
+          "required": true
+        },
+        {
+          "key": "presets",
+          "type": "string",
+          "label": {
+            "en": "Presets shown",
+            "fr": "Préréglages affichés",
+            "de": "Angezeigte Presets",
+            "es": "Preajustes mostrados"
+          },
+          "description": {
+            "en": "Up to four numbers, e.g. 1, 2, 4. Empty: the first four of the area.",
+            "fr": "Jusqu'à quatre numéros, ex. 1, 2, 4. Vide : les quatre premiers de la zone.",
+            "de": "Bis zu vier Nummern, z. B. 1, 2, 4. Leer: die ersten vier des Bereichs.",
+            "es": "Hasta cuatro números, p. ej. 1, 2, 4. Vacío: los cuatro primeros de la zona."
+          },
+          "required": false,
+          "default": ""
+        },
+        {
+          "key": "show_channels",
+          "type": "boolean",
+          "label": {
+            "en": "Show the channels",
+            "fr": "Afficher les canaux",
+            "de": "Kanäle anzeigen",
+            "es": "Mostrar los canales"
+          },
+          "required": false,
+          "default": true
+        }
+      ]
     }
   ]
 }

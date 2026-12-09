@@ -32,15 +32,18 @@ pushing.
 
 ```
 index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
+src/app.js                        registerHandlers(gladys): every SDK handler, shared with the tests
+src/bridge.js                     the bus ↔ Gladys bridge: states, commands, trigger, refreshes, check
+src/gateway.js                    TCP link to the gateway: reconnection, 200 ms send queue
+src/dynet.js                      DyNet 1 frames: builders, decoder, stream parser
+src/devices.js                    Gladys devices of the configured areas (ids, features)
+src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + the areas syntax
 src/scenes.js                     scene action handlers (manifest `scene_actions`)
 src/widgets.js                    dashboard widget handlers (manifest `widgets`)
-src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
+src/texts.js                      names and messages in en/fr/de/es, ActionFailure
 gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys
+test/                             node --test, the SDK's fake Gladys + a fake gateway (test/helpers)
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 
@@ -250,6 +253,23 @@ appliquée à ses 21 intégrations. `test/i18n.test.js` doit échouer sur une la
 long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige `docs/en.md` et `docs/fr.md`
 (`DOCS_LANGUAGES`) et publie aussi `docs/de.md` et `docs/es.md` quand ils existent
 (`DOCS_OPTIONAL_LANGUAGES` d'integration-store) : écrire les quatre, avec les mêmes sections.
+
+## Philips Dynalite (cette intégration)
+
+- **DyNet 1** : trames logiques de 8 octets `[0x1C, zone, d1, opcode, d2, d3, join, somme]`, somme telle que les 8
+  octets fassent 0 modulo 256. Le niveau est **inversé** (0x01 = 100 %, 0xFF = 0 %), tronqué comme
+  `dynalite_devices`. Préréglages 1-4 = opcodes 0-3, 5-8 = opcodes 0x0A-0x0D, banque de 8 en `d3`, fondu sur 16 bits de
+  20 ms ; niveau de canal = opcodes 0x80-0x83, banque de 4 en `d2` (0xFF pour les canaux 1-4), fondu sur 8 bits
+  (5,1 s au plus). `test/fixtures/dynet` contient des trames construites par la bibliothèque Python de référence.
+- **Envoi espacé de 200 ms** (bus RS-485 à 9600 bauds) ; les demandes (0x61, 0x63) sont abandonnées passerelle
+  coupée, les commandes lèvent `ActionFailure`.
+- Rien ne liste les zones sur DyNet : elles sont décrites dans un seul champ texte (`;` entre zones, `|` entre parties,
+  mots-clés anglais), car Gladys n'a pas de champ multiligne. Les erreurs de saisie ne bloquent rien et sortent dans
+  « Tester la connexion ».
+- Le déclencheur `preset_selected` vaut pour toutes les zones du bus ; un préréglage envoyé par Gladys revu sur le bus
+  dans les 3 s n'est pas un déclencheur (pas de boucle), un bouton qui répète dans la seconde non plus.
+- `text/select` n'existe qu'à partir de Gladys **5.2.0** : d'où `gladys_version >=5.2.0`.
+- Développée sans matériel : seul un faux PDEG (`test/helpers/fakePdeg.js`) a été testé.
 
 ## Choix par défaut de Guilhem (12/10/2026)
 

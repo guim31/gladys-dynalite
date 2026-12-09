@@ -1,67 +1,155 @@
-# Template de démonstration
+# Philips Dynalite
 
-Ceci est la documentation utilisateur de l'intégration. Gladys ré-héberge ce
-fichier et affiche un lien **Documentation** permanent vers lui dans l'écran
-de configuration (dans la langue de l'utilisateur, avec l'anglais en repli) —
-c'est au moment de configurer que l'utilisateur en a le plus besoin. Gardez
-les courtes indications d'accueil dans les blocs `section` du `config_schema`
-du manifest ; mettez ici le pas-à-pas détaillé (captures d'écran, dépannage…).
+Pilotez une installation d'éclairage **Philips Dynalite** depuis Gladys, en
+réseau local, via une passerelle Ethernet Dynalite (PDEG, DDNG ou toute
+passerelle qui relaie le bus DyNet en TCP) : les préréglages de chaque zone,
+chaque canal variable, les canaux sur relais, et les volets ou rideaux pilotés
+par préréglages. Ce qui se passe sur le bus (un bouton mural, une horloge, un
+autre système) apparaît aussitôt dans Gladys.
 
-## Ce que vous obtenez
+> **Developed without the hardware: feedback welcome.** Développée sans le
+> matériel : vos retours sont les bienvenus. L'intégration a été écrite à
+> partir du protocole DyNet 1 et testée contre une passerelle simulée, pas sur
+> une vraie installation. Dites-nous comment elle se comporte sur
+> [GitHub](https://github.com/guim31/gladys-dynalite/issues).
 
-Six appareils de démonstration apparaissent après l'installation : une
-station météo (vraies données Open-Meteo), un interrupteur, une lampe
-variable, une prise connectée avec mesure de puissance, un détecteur de
-mouvement et une caméra.
+Cette intégration n'est pas affiliée à Signify (Philips Dynalite).
+
+## Prérequis
+
+- Gladys Assistant 5.2.0 ou plus récent.
+- Une passerelle Ethernet Dynalite sur un réseau que Gladys peut joindre, avec
+  son port TCP ouvert (12345 par défaut, réglé dans DLight ou sur la page web
+  de la passerelle).
+- Les numéros de zones de l'installation, et pour chaque zone les canaux et
+  préréglages à piloter. Le projet DLight de votre installateur les donne ; le
+  bouton « Tester la connexion » liste aussi les zones qu'il voit sur le bus.
+
+## Installation
+
+1. Dans Gladys, ouvrez **Intégrations**, puis **Installer depuis GitHub**.
+2. Saisissez `https://github.com/guim31/gladys-dynalite`.
+3. Ouvrez la configuration de l'intégration, renseignez l'adresse de la
+   passerelle et les zones, puis enregistrez.
+4. Ouvrez l'onglet **Découverte** et ajoutez les appareils voulus.
 
 ## Configuration
 
-1. Ouvrez l'onglet **Configuration** de l'intégration.
-2. Renseignez la **latitude** et la **longitude** que la station météo de
-   démonstration doit observer (Paris par défaut), et choisissez votre unité
-   de température. L'**intervalle de rafraîchissement** règle la fréquence
-   de lecture de la station météo et de la puissance de la prise : toutes
-   les 5 minutes par défaut, toutes les minutes au plus.
-3. Enregistrez : les appareils apparaissent dans l'onglet **Découverte**,
-   prêts à être ajoutés.
+### Décrire les zones
 
-Le réglage **Préférer la connexion locale** pilote la prise de
-démonstration : elle affiche en badge le canal réellement utilisé (local ou
-cloud), avec un point orange quand elle fonctionne en mode dégradé (local
-refusé, bascule cloud).
+Le champ **Zones** décrit ce que Gladys pilote, sur une ligne : les zones sont
+séparées par `;`, les parties d'une zone par `|`. Une zone commence par son
+numéro (1 à 255) et un nom facultatif, puis l'une de ces parties (les mots-clés
+sont en anglais, quelle que soit la langue) :
 
-## Actions
+| Partie                        | Sens                                                                                           |
+| ----------------------------- | ---------------------------------------------------------------------------------------------- |
+| `channels 1-3, 4=Lampadaire`  | canaux variables : une lumière chacun, avec un nom si vous en donnez un                        |
+| `switches 5, 6=VMC`           | canaux sur relais : marche/arrêt seulement                                                     |
+| `presets 1=Jour, 2, 4=Éteint` | les préréglages proposés par le sélecteur de la zone (1=Allumé, 2, 3, 4=Éteint sinon)          |
+| `fade 1,5`                    | le fondu de la zone, en secondes (le réglage général sinon)                                    |
+| `cover` ou `cover 1, 2, 4`    | un volet ou un rideau : les préréglages d'ouverture, fermeture et arrêt (1, 2 et 4 par défaut) |
 
-- **Tester le fournisseur météo** — effectue une requête en direct vers
-  Open-Meteo et affiche la température et l'humidité actuelles sous le
-  bouton.
-- **Identifier un appareil** — choisissez un de vos appareils dans la liste
-  et il se signale (la lampe de démonstration « clignote » dans les logs).
+Exemple :
+
+```
+1 Salon | channels 1-3, 4=Lampadaire | presets 1=Jour, 2=Soirée, 4=Éteint | fade 2 ; 2 Cuisine | switches 5 ; 5 Volet bureau | cover
+```
+
+Une erreur ne bloque jamais le reste : la partie fautive est ignorée, écrite
+dans les journaux et signalée par « Tester la connexion ».
+
+### Autres réglages
+
+- **Adresse de la passerelle** et **Port de la passerelle** : là où la
+  passerelle écoute.
+- **Fondu par défaut** : le fondu des préréglages et niveaux envoyés par Gladys,
+  sauf fondu propre à une zone. Un changement de niveau porte 5,1 secondes de
+  fondu au plus (la limite du message DyNet).
+- **Rafraîchissement des niveaux** : le bus signale lui-même la plupart des
+  changements ; Gladys redemande aussi à chaque zone son préréglage et ses
+  niveaux à cet intervalle, pour rattraper ce que le bus ne dit pas.
+- **Langue des noms des appareils** : les noms donnés aux nouveaux appareils et
+  fonctionnalités. Ils sont figés dans Gladys une fois l'appareil ajouté.
+
+## Appareils
+
+- **Une zone** (`text/select`) : son sélecteur **Préréglage**. Choisir un
+  préréglage l'envoie à la zone ; un préréglage choisi ailleurs le met à jour.
+- **Un canal variable** : une lumière avec **Éclairage** (marche/arrêt) et
+  **Luminosité** (0 à 100 %). La rallumer retrouve son dernier niveau.
+- **Un canal sur relais** : un **Interrupteur** (marche/arrêt).
+- **Une zone volet** : un **Volet** avec ouverture, fermeture et arrêt. Son état
+  est le dernier des trois préréglages vus sur le bus : il n'y a pas de
+  position.
+
+Après un préréglage, Gladys demande à la passerelle les niveaux des canaux de
+la zone, pour que les lumières montrent ce que le préréglage a fait.
 
 ## Scènes
 
-L'intégration ajoute ses propres cartes à l'éditeur de scènes (Gladys 5.1
-ou plus récent), dans la catégorie **Intégrations** :
+### Déclencheur
 
-- **Mouvement détecté** (déclencheur) — lance la scène quand un détecteur
-  de démonstration voit bouger quelque chose. Choisissez éventuellement le
-  détecteur et ce qui a bougé (personne, animal) ; laissés vides, toute
-  détection correspond. Les actions suivantes peuvent lire ce qui a bougé
-  avec `{{triggerEvent.data.target}}`.
-- **Identifier un appareil** (action) — fait se signaler l'appareil choisi.
-  Elle indique si l'appareil a pu se signaler, pour que les actions
-  suivantes puissent en dépendre.
+**Préréglage Dynalite choisi** : un préréglage a été choisi sur le bus par un
+bouton mural, une horloge ou un autre système, jamais par Gladys elle-même. Il
+se déclenche pour toutes les zones, même celles non décrites dans Gladys : un
+bouton mural peut lancer n'importe quelle scène Gladys. Filtrez par **Zone**,
+**Numéro de zone** ou **Numéro de préréglage** ; la scène reçoit le **Numéro de
+zone**, le **Numéro de préréglage** et le **Nom du préréglage**. Un bouton qui
+répète le même préréglage dans la seconde ne déclenche qu'une fois.
 
-## Tableau de bord
+### Action
 
-Ajoutez le widget **État de la démo** à un tableau de bord : il affiche en
-direct la température de la station météo et la puissance de la prise du
-bureau, la connexion utilisée par la prise (en orange si dégradée) et la
-position observée. Son bouton **Identifier la lampe** fait se signaler la
-lampe de démonstration.
+**Choisir un préréglage Dynalite** : choisit un préréglage d'une zone avec le
+fondu de votre choix, jusqu'à 1310 secondes (un réveil progressif, une longue
+baisse le soir). Laissez **Fondu (secondes)** vide pour le fondu de la zone.
+Tout **Numéro de préréglage** de 1 à 255 est accepté, même absent du sélecteur.
+
+## Widget du tableau de bord
+
+**Préréglages Dynalite** met les préréglages d'une zone sur le tableau de bord,
+en un geste chacun, le préréglage courant coché, avec les canaux de la zone en
+tuiles en direct. **Préréglages affichés** choisit jusqu'à quatre préréglages
+(les quatre premiers de la zone sinon) ; **Afficher les canaux** masque les
+tuiles.
+
+## Tester la connexion
+
+Le bouton **Tester la connexion** se connecte à la passerelle, demande son
+préréglage à chaque zone, et indique combien ont répondu, quelles zones il a
+vues sur le bus depuis le démarrage (et lesquelles ne sont pas encore
+décrites), et ce que le champ **Zones** contient d'ignoré. C'est le moyen le
+plus rapide de trouver les numéros de zones d'une installation : appuyez sur
+quelques boutons muraux, puis sur le bouton.
+
+## Limites
+
+- Une passerelle par Gladys. L'intégration parle les messages logiques DyNet 1
+  (zones, préréglages, canaux) ; elle ne programme pas l'installation, qui reste
+  le travail de DLight.
+- Les préréglages d'une zone, ses canaux et leurs noms sont ceux que vous
+  décrivez : DyNet ne sait pas les lister.
+- Un volet n'a pas de position, seulement la dernière ouverture, fermeture ou
+  arrêt vue.
+- Une zone qui ne répond pas à la demande de préréglage (certaines ne le font
+  pas) fonctionne quand même : son état vient du bus.
+- Les messages partent à 200 ms d'intervalle, le bus RS-485 derrière la
+  passerelle tournant à 9600 bauds.
 
 ## Dépannage
 
-L'intégration journalise tout ce qu'elle fait : consultez les logs de
-l'intégration depuis l'interface Gladys (ou `docker logs` sur l'hôte) avec
-`LOG_LEVEL=debug` pour le détail complet.
+- **« La passerelle Dynalite ne répond pas »** : vérifiez l'adresse et le port,
+  et que la passerelle accepte une connexion TCP (un seul client à la fois sur
+  certains modèles : fermez DLight ou tout autre client).
+- **Une lumière ne suit pas un préréglage** : vérifiez les numéros de canaux ;
+  lancez « Tester la connexion » pour voir si la zone répond.
+- Plus de détails dans les journaux de l'intégration (Gladys, **Intégrations**,
+  l'intégration, **Journaux**), avec `LOG_LEVEL=debug` pour chaque trame DyNet.
+
+## Crédits
+
+L'encodage DyNet suit
+[python-dynalite-devices](https://github.com/ziv1234/python-dynalite-devices)
+(MIT, Troy Kelly et Ziv), la bibliothèque de l'intégration Dynalite de Home
+Assistant. Philips et Dynalite sont des marques de Signify ; l'intégration
+n'est pas affiliée à Signify.
