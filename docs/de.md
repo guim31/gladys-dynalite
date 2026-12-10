@@ -124,7 +124,7 @@ jeden Bereich nach seinem Preset und meldet, wie viele geantwortet haben,
 welche Bereiche seit dem Start auf dem Bus gesehen wurden (und welche noch
 nicht beschrieben sind) und was im Feld **Bereiche** ignoriert wurde. So
 findest du am schnellsten die Bereichsnummern einer Anlage: Drücke ein paar
-Wandtaster und dann die Schaltfläche.
+Wandtaster und dann die Schaltfläche. Der Test wird rot, wenn kein Bereich antwortet und auf dem Bus nichts zu sehen war.
 
 ## Grenzen
 

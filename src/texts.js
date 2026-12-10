@@ -160,6 +160,16 @@ export function unreachableMessage(host, port) {
   };
 }
 
+/** The check reached the gateway, but no area answered and the bus stayed silent. */
+export function noAnswerMessage(host, port) {
+  return {
+    en: `Connected to ${host}:${port}, but no area answered and nothing was seen on the bus: check the area numbers.`,
+    fr: `Connecté à ${host}:${port}, mais aucune zone n'a répondu et rien n'a été vu sur le bus : vérifiez les numéros des zones.`,
+    de: `Verbunden mit ${host}:${port}, aber kein Bereich hat geantwortet und auf dem Bus war nichts zu sehen: Prüfe die Bereichsnummern.`,
+    es: `Conectado a ${host}:${port}, pero ninguna zona respondió y no se vio nada en el bus: compruebe los números de las zonas.`,
+  };
+}
+
 /** Widget toast: a preset was selected. */
 export function presetSelected(name) {
   return {

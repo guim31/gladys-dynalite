@@ -120,7 +120,7 @@ préréglage à chaque zone, et indique combien ont répondu, quelles zones il a
 vues sur le bus depuis le démarrage (et lesquelles ne sont pas encore
 décrites), et ce que le champ **Zones** contient d'ignoré. C'est le moyen le
 plus rapide de trouver les numéros de zones d'une installation : appuyez sur
-quelques boutons muraux, puis sur le bouton.
+quelques boutons muraux, puis sur le bouton. Le test passe au rouge quand aucune zone ne répond et que rien n'a été vu sur le bus.
 
 ## Limites
 

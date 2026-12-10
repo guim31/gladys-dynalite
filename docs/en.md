@@ -113,7 +113,7 @@ The **Test the connection** button connects to the gateway, asks every area for
 its preset, and tells how many answered, which areas it has seen on the bus
 since the start (and which are not described yet), and what the **Areas** field
 contains that was ignored. It is the quickest way to find the area numbers of
-an installation: press a few wall panels, then press the button.
+an installation: press a few wall panels, then press the button. The test turns red when no area answers and nothing has been seen on the bus.
 
 ## Limits
 

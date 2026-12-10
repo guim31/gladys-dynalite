@@ -141,7 +141,13 @@ function parseArea(text, errors) {
         area.channels.push({ ...entry, kind });
       }
     } else if (keyword === 'presets') {
-      area.presets = parseNumberedList(rest, MAX_PRESET, 'preset', errors, where);
+      const presets = parseNumberedList(rest, MAX_PRESET, 'preset', errors, where);
+      if (presets.length > 0) {
+        area.presets = presets;
+      } else {
+        // An empty selector would never show a preset: keep the default list.
+        errors.push(`${where}: presets without any valid preset number`);
+      }
     } else if (keyword === 'fade') {
       const fade = parseDecimal(rest);
       if (Number.isNaN(fade) || fade > MAX_PRESET_FADE) {

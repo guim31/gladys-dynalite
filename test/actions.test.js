@@ -54,6 +54,15 @@ test('check: no gateway configured, or a gateway that does not answer, is red', 
   assert.match(ack.error.en, /No answer from the Dynalite gateway at 127\.0\.0\.1:\d+/);
 });
 
+test('check: areas that never answer, on a silent bus, are red', async (t) => {
+  const world = await createWorld({ pdeg: { answers: false } });
+  t.after(() => world.stop());
+  await connected(world);
+  const ack = await world.fake.action('check', {});
+  assertFailure(ack);
+  assert.match(ack.error.fr, /aucune zone n'a répondu/);
+});
+
 test('scene action: a preset with the fade of the scene; failures are red', async (t) => {
   const world = await createWorld({ created: true });
   t.after(() => world.stop());

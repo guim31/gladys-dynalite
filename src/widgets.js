@@ -81,10 +81,10 @@ export const WIDGETS = {
         {
           type: 'text',
           variant: 'heading',
-          text: short(named?.name ?? areaName(area, bridge.config.language), 40),
+          text: short(named?.name ?? areaName(area, l), 40),
         },
       ];
-      const presets = widgetPresets(area, settings.presets, bridge.config.language);
+      const presets = widgetPresets(area, settings.presets, l);
       const offline = !bridge.gateway.connected;
       // What stays for the tiles once the heading, the status and the buttons are counted.
       const room = Math.min(MAX_TILES, MAX_COMPONENTS - 1 - presets.length - (offline ? 1 : 0));

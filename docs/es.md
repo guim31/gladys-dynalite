@@ -120,7 +120,7 @@ El botón **Probar la conexión** se conecta a la pasarela, pide su preajuste a
 cada zona e indica cuántas respondieron, qué zonas ha visto en el bus desde el
 inicio (y cuáles aún no están descritas) y qué se ignoró del campo **Zonas**. Es
 la forma más rápida de encontrar los números de zona de una instalación: pulse
-algunos pulsadores de pared y luego el botón.
+algunos pulsadores de pared y luego el botón. La prueba se muestra en rojo cuando ninguna zona responde y no se ha visto nada en el bus.
 
 ## Límites
 

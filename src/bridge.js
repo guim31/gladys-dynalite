@@ -21,6 +21,7 @@ import {
   CONNECTION_TEXT,
   FAILURE,
   checkMessage,
+  noAnswerMessage,
   unreachableMessage,
 } from './texts.js';
 
@@ -38,9 +39,11 @@ export const DEFAULT_BRIDGE_TIMINGS = {
   widgetRefreshMs: 10000,
 };
 
-// Re-send an unchanged state this often (the periodic refresh brings it):
-// Gladys shows "no recent value" after 48 h.
-const HEARTBEAT_MS = 6 * 60 * 60 * 1000;
+// Re-send an unchanged state this often: Gladys shows "no recent value" after
+// 48 h. Its own timer, as the periodic refresh can be off and some areas never
+// answer; the SDK's dedup sends only the states whose heartbeat is due.
+export const HEARTBEAT_MS = 6 * 60 * 60 * 1000;
+const HEARTBEAT_CHECK_MS = 60 * 60 * 1000;
 
 export class Bridge {
   /**
@@ -69,6 +72,7 @@ export class Bridge {
     this.repeats = new Map(); // "area:preset" → time of the last trigger
     this.pending = new Map(); // area → refresh timer
     this.refreshTimer = null;
+    this.heartbeatTimer = null;
     this.widgetTimer = null;
     this.lastWidgetRefresh = 0;
 
@@ -94,6 +98,10 @@ export class Bridge {
       logger.warn(`Areas setting: ${error}`);
     }
     await this.gladys.publishDiscoveredDevices(buildDevices(this.gladys, config));
+    if (this.timers) {
+      this.heartbeatTimer = setInterval(() => this.heartbeat(), HEARTBEAT_CHECK_MS);
+      this.heartbeatTimer.unref?.();
+    }
     if (!config.host) {
       this.gateway.stop();
       await this.setStatus(
@@ -135,10 +143,17 @@ export class Bridge {
     }
   }
 
+  /** The known states again; the SDK keeps only those whose heartbeat is due. */
+  heartbeat() {
+    return this.publish([...this.states]);
+  }
+
   stopTimers() {
     clearInterval(this.refreshTimer);
+    clearInterval(this.heartbeatTimer);
     clearTimeout(this.widgetTimer);
     this.refreshTimer = null;
+    this.heartbeatTimer = null;
     this.widgetTimer = null;
     for (const timer of this.pending.values()) {
       clearTimeout(timer);
@@ -516,14 +531,28 @@ export class Bridge {
       throw new ActionFailure(unreachableMessage(host, port));
     }
     this.answered = new Set();
-    for (const area of this.areas.keys()) {
-      this.refreshArea(area, true);
+    // Only the presets: the levels would queue in front of the next areas.
+    for (const area of this.areas.values()) {
+      const query = area.channels[0]?.number ?? 1;
+      this.gateway.send(dynet.requestPreset(area.number, query), { request: true });
     }
-    if (this.areas.size > 0) {
-      await new Promise((resolve) => setTimeout(resolve, this.timings.checkAnswerMs));
+    const countAnswered = () => [...this.answered].filter((area) => this.areas.has(area)).length;
+    // The requests leave one by one behind what was already queued.
+    const budget =
+      this.areas.size === 0
+        ? 0
+        : this.timings.checkAnswerMs +
+          (this.gateway.queue?.length ?? 0) * (this.gateway.timings?.messageDelayMs ?? 0);
+    const step = 50;
+    for (let waited = 0; waited < budget && countAnswered() < this.areas.size; waited += step) {
+      await new Promise((resolve) => setTimeout(resolve, Math.min(step, budget - waited)));
     }
-    const answered = [...this.answered].filter((area) => this.areas.has(area)).length;
+    const answered = countAnswered();
     this.answered = null;
+    if (this.areas.size > 0 && answered === 0 && this.seen.size === 0) {
+      logger.info('Connection test: no area answered, nothing seen on the bus');
+      throw new ActionFailure(noAnswerMessage(host, port));
+    }
     const seen = [...this.seen].sort((a, b) => a - b);
     logger.info(`Connection test: ${answered} of ${this.areas.size} areas answered`);
     return checkMessage({

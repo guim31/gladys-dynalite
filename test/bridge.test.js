@@ -215,3 +215,18 @@ test('the periodic refresh asks every area again, by the bridge own timer', asyn
   await until(() => world.pdeg.received.length >= before + 7);
   assert.equal(world.bridge.config.refreshMinutes, 5);
 });
+
+test('heartbeat: unchanged states go again once 6 h old, by a timer of the bridge', async (t) => {
+  const world = await createWorld();
+  t.after(() => world.stop());
+  await connected(world);
+  await until(() => world.bridge.states.size >= 8, 2000, 'every state');
+  await pause(50);
+  const count = world.fake.states.length;
+  await world.bridge.heartbeat();
+  assert.equal(world.fake.states.length, count, 'nothing is due yet');
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 6 * 60 * 60 * 1000 + 1000 });
+  await world.bridge.heartbeat();
+  t.mock.timers.reset();
+  assert.equal(world.fake.states.length, count + world.bridge.states.size);
+});

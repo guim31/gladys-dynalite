@@ -21,7 +21,8 @@ export const DEFAULT_TIMINGS = {
 
 // A command queued behind more than this many frames would arrive too late
 // to mean anything; requests are dropped first.
-const MAX_QUEUE = 300;
+// Above a full refresh at the maximum setting (64 areas, 256 channels: 320).
+const MAX_QUEUE = 400;
 
 export class NotConnectedError extends Error {
   constructor() {
