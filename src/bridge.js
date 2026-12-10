@@ -543,9 +543,11 @@ export class Bridge {
         ? 0
         : this.timings.checkAnswerMs +
           (this.gateway.queue?.length ?? 0) * (this.gateway.timings?.messageDelayMs ?? 0);
+    // The action times out after 30 s in Gladys, connection wait included.
+    const limit = Math.min(budget, 22000);
     const step = 50;
-    for (let waited = 0; waited < budget && countAnswered() < this.areas.size; waited += step) {
-      await new Promise((resolve) => setTimeout(resolve, Math.min(step, budget - waited)));
+    for (let waited = 0; waited < limit && countAnswered() < this.areas.size; waited += step) {
+      await new Promise((resolve) => setTimeout(resolve, Math.min(step, limit - waited)));
     }
     const answered = countAnswered();
     this.answered = null;
