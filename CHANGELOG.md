@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-10
+
 ### Added
 
 - Philips Dynalite lighting through an Ethernet gateway (PDEG, DDNG), on the
@@ -25,3 +27,6 @@ the notes of the version's GitHub Release.
 - "Test the connection": the areas that answer, the areas seen on the bus and
   the mistakes of the areas setting.
 - Names, messages and documentation in English, French, German and Spanish.
+
+[Unreleased]: https://github.com/guim31/gladys-dynalite/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/guim31/gladys-dynalite/releases/tag/v1.0.0
